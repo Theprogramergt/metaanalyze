@@ -94,6 +94,9 @@ export function AnalyzePage() {
     setFileError(validationMessage);
     setSelectedFile(validationMessage ? null : file);
     setActiveResult(null);
+    setLocationConsent(false);
+    setLocationResult(null);
+    setLocationError(null);
   }
 
   async function analyzeSelectedFile(): Promise<void> {
@@ -105,6 +108,9 @@ export function AnalyzePage() {
     setBusy(true);
     setFileError(null);
     setReportMessage(null);
+    setLocationConsent(false);
+    setLocationResult(null);
+    setLocationError(null);
     try {
       const result = await api.analyzeImage(selectedFile);
       setActiveResult(result);
@@ -221,6 +227,9 @@ export function AnalyzePage() {
                   setSelectedFile(null);
                   setFileError(null);
                   setActiveResult(null);
+                  setLocationConsent(false);
+                  setLocationResult(null);
+                  setLocationError(null);
                   if (fileInput.current) fileInput.current.value = '';
                 }}
               >
@@ -381,6 +390,21 @@ export function AnalyzePage() {
                           </TableBody>
                         </Table>
                       </div>
+                      <div className="findings-mobile" aria-label="Extracted metadata findings">
+                        {findings.map((finding) => (
+                          <article
+                            className="finding-mobile-card"
+                            key={`mobile-${finding.label}-${finding.evidence}`}
+                          >
+                            <div className="finding-mobile-heading">
+                              <Text weight="semibold">{finding.label}</Text>
+                              <FindingBadge status={finding.status} />
+                            </div>
+                            <Text className="finding-mobile-value">{finding.value}</Text>
+                            <Caption1 className="finding-mobile-evidence">{finding.evidence}</Caption1>
+                          </article>
+                        ))}
+                      </div>
                       {findings.length === 0 && (
                         <div className="inline-empty">
                           <WarningRegular />
@@ -389,6 +413,70 @@ export function AnalyzePage() {
                       )}
                     </Card>
                   </section>
+
+                  {gpsCoordinates && (
+                    <Card className="location-lookup-card">
+                      <CardHeader
+                        image={<span className="card-icon card-icon--accent"><LocationRegular /></span>}
+                        header={<Text weight="semibold">Find place name · Google Maps</Text>}
+                        description={
+                          <Text size={200}>
+                            Convert the photo’s GPS numbers into a nearby place name. Google Maps
+                            receives the coordinates only after you opt in and request the lookup.
+                          </Text>
+                        }
+                      />
+                      <Switch
+                        checked={locationConsent}
+                        label="I agree to send these coordinates to Google Maps for a place-name lookup."
+                        onChange={(_, data) => {
+                          setLocationConsent(data.checked);
+                          setLocationResult(null);
+                          setLocationError(null);
+                        }}
+                      />
+                      <div className="button-row">
+                        <Button
+                          appearance="secondary"
+                          icon={<LocationRegular />}
+                          disabled={!locationConsent || locationBusy}
+                          onClick={async () => {
+                            if (!gpsCoordinates) return;
+                            setLocationBusy(true);
+                            setLocationError(null);
+                            try {
+                              const lookup = await api.lookupLocation(gpsCoordinates);
+                              setLocationResult(`${lookup.displayName}. ${lookup.providerNotice}`);
+                            } catch (error) {
+                              setLocationError(
+                                error instanceof Error ? error.message : 'Location lookup failed.',
+                              );
+                            } finally {
+                              setLocationBusy(false);
+                            }
+                          }}
+                        >
+                          {locationBusy ? 'Finding place…' : 'Find place name'}
+                        </Button>
+                      </div>
+                      {locationResult && (
+                        <MessageBar intent="info">
+                          <MessageBarBody>
+                            <MessageBarTitle>Place name · Google Maps</MessageBarTitle>
+                            {locationResult}
+                          </MessageBarBody>
+                        </MessageBar>
+                      )}
+                      {locationError && (
+                        <MessageBar intent="error">
+                          <MessageBarBody>{locationError}</MessageBarBody>
+                        </MessageBar>
+                      )}
+                      <Caption1>
+                        Only the selected coordinates are sent to Google Maps; the image itself is not sent.
+                      </Caption1>
+                    </Card>
+                  )}
 
                   <section className="content-section">
                     <div className="section-heading">
@@ -418,63 +506,6 @@ export function AnalyzePage() {
                       ))}
                     </div>
                   </section>
-
-                  {gpsCoordinates && (
-                  <Card className="location-lookup-card">
-                    <CardHeader
-                      image={<span className="card-icon card-icon--accent"><LocationRegular /></span>}
-                      header={<Text weight="semibold">Optional location lookup</Text>}
-                      description={
-                        <Text size={200}>
-                          GPS remains masked by default. Google Maps receives it only if you request a place-name lookup.
-                        </Text>
-                      }
-                    />
-                    <Switch
-                      checked={locationConsent}
-                      label="I agree to send these coordinates to Google Maps for a place-name lookup."
-                      onChange={(_, data) => {
-                        setLocationConsent(data.checked);
-                        setLocationResult(null);
-                        setLocationError(null);
-                      }}
-                    />
-                    <div className="button-row">
-                      <Button
-                        appearance="secondary"
-                        icon={<LocationRegular />}
-                        disabled={!locationConsent || locationBusy}
-                        onClick={async () => {
-                          if (!gpsCoordinates) return;
-                          setLocationBusy(true);
-                          setLocationError(null);
-                          try {
-                            const lookup = await api.lookupLocation(gpsCoordinates);
-                            setLocationResult(`${lookup.displayName}. ${lookup.providerNotice}`);
-                          } catch (error) {
-                            setLocationError(
-                              error instanceof Error ? error.message : 'Location lookup failed.',
-                            );
-                          } finally {
-                            setLocationBusy(false);
-                          }
-                        }}
-                      >
-                        {locationBusy ? 'Requesting location…' : 'Request location lookup'}
-                      </Button>
-                    </div>
-                    {locationResult && (
-                      <MessageBar intent="info">
-                        <MessageBarBody>
-                          <MessageBarTitle>Place name · Google Maps</MessageBarTitle>
-                          {locationResult}
-                        </MessageBarBody>
-                      </MessageBar>
-                    )}
-                    {locationError && <MessageBar intent="error"><MessageBarBody>{locationError}</MessageBarBody></MessageBar>}
-                    <Caption1>Only the selected coordinates are sent to Google Maps; the image itself is not sent.</Caption1>
-                  </Card>
-                  )}
 
                   <Toolbar className="action-bar">
                     <ToolbarButton

@@ -11,7 +11,7 @@ function readMode(): ThemeMode {
   if (storedMode === 'light' || storedMode === 'dark' || storedMode === 'system') {
     return storedMode;
   }
-  return 'system';
+  return 'dark';
 }
 
 export function useThemeMode(): {

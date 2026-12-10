@@ -5,7 +5,7 @@ import {
   type Theme,
 } from '@fluentui/react-components';
 
-const primary = '#38BDF8';
+const primary = '#3B82F6';
 
 function hexToHsl(hex: string): [number, number, number] {
   const red = parseInt(hex.slice(1, 3), 16) / 255;
@@ -69,15 +69,15 @@ const brandRamp = Object.fromEntries(
 function withPalette(base: Theme, dark: boolean): Theme {
   return {
     ...base,
-    colorNeutralBackground1: dark ? '#08111F' : '#F6FAFD',
-    colorNeutralBackground2: dark ? '#102033' : '#FFFFFF',
-    colorNeutralBackground3: dark ? '#060D18' : '#EAF1F6',
-    colorNeutralForeground1: dark ? '#E6EDF5' : '#102033',
-    colorNeutralForeground2: dark ? '#91A4BA' : '#52677D',
-    colorNeutralStroke1: dark ? '#26384A' : '#C7D5E1',
-    colorNeutralStroke2: dark ? '#1B2B3C' : '#DCE5EC',
-    colorBrandForeground1: '#38BDF8',
-    colorBrandBackground: '#38BDF8',
+    colorNeutralBackground1: dark ? '#07090E' : '#F4F6FB',
+    colorNeutralBackground2: dark ? '#111621' : '#FFFFFF',
+    colorNeutralBackground3: dark ? '#0A0E16' : '#E9EDF5',
+    colorNeutralForeground1: dark ? '#EDF2FB' : '#111827',
+    colorNeutralForeground2: dark ? '#94A3B8' : '#536176',
+    colorNeutralStroke1: dark ? '#283247' : '#D3DAE7',
+    colorNeutralStroke2: dark ? '#202A3A' : '#E0E5EF',
+    colorBrandForeground1: dark ? '#93C5FD' : '#1D4ED8',
+    colorBrandBackground: '#2563EB',
     fontFamilyBase: '"IBM Plex Sans", "Segoe UI Variable", system-ui, sans-serif',
   };
 }

@@ -34,6 +34,7 @@ describe('httpClient image analysis', () => {
         flags: [],
       });
     });
+
     vi.stubGlobal('fetch', fetchMock);
 
     const result = await createHttpClient().analyzeImage(file);
@@ -91,5 +92,32 @@ describe('httpClient image analysis', () => {
     });
     expect(capturedTime?.value).toContain('not confirmed');
     expect(modifiedTime?.value).toBe('2026:12:10 14:19:22');
+  });
+});
+
+describe('httpClient location lookup', () => {
+  it('maps the API snake_case response to the frontend location result', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      expect(init?.method).toBe('POST');
+      expect(JSON.parse(String(init?.body))).toEqual({
+        latitude: 40.7484,
+        longitude: -73.9857,
+      });
+      return Response.json({
+        display_name: 'New York, United States',
+        provider_notice: 'Place data © OpenStreetMap contributors (ODbL).',
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await createHttpClient().lookupLocation({
+      latitude: 40.7484,
+      longitude: -73.9857,
+    });
+
+    expect(result).toEqual({
+      displayName: 'New York, United States',
+      providerNotice: 'Place data © OpenStreetMap contributors (ODbL).',
+    });
   });
 });

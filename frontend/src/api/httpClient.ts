@@ -141,6 +141,24 @@ function hasValue(value: unknown): boolean {
   return value !== undefined && value !== null && value !== '';
 }
 
+function mapGeocodeResult(payload: unknown): GeocodeResult {
+  if (
+    typeof payload !== 'object'
+    || payload === null
+    || !('display_name' in payload)
+    || !('provider_notice' in payload)
+    || typeof payload.display_name !== 'string'
+    || typeof payload.provider_notice !== 'string'
+  ) {
+    throw new Error('The location service returned an invalid response.');
+  }
+
+  return {
+    displayName: payload.display_name,
+    providerNotice: payload.provider_notice,
+  };
+}
+
 function toFindings(analysis: ApiAnalysis): Finding[] {
   const findings: Finding[] = [];
   const addRecorded = (label: string, value: unknown, evidence: string) => {
@@ -369,7 +387,8 @@ export function createHttpClient(): ApiClient {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(coordinates),
       });
-      return response.json() as Promise<GeocodeResult>;
+      const payload: unknown = await response.json();
+      return mapGeocodeResult(payload);
     },
   };
 }

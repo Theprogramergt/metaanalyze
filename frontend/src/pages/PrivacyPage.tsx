@@ -105,7 +105,7 @@ export function PrivacyPage() {
       {resource.status === 'data' && (
         <MessageBar intent="info" className="privacy-notice">
           <MessageBarBody>
-            <MessageBarTitle>Reverse geocoding is disabled by default</MessageBarTitle>
+            <MessageBarTitle>Optional Google Maps location lookup</MessageBarTitle>
             {resource.data.geocodingNotice}
           </MessageBarBody>
         </MessageBar>

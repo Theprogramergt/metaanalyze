@@ -12,6 +12,10 @@ services:
         value: 3.12.12
       - key: METADATA_CORS_ORIGINS
         value: '["*"]'
+      - key: METADATA_GEOCODING_ENABLED
+        value: "true"
+      - key: METADATA_GOOGLE_MAPS_API_KEY
+        sync: false
 
   - type: web
     name: metaanalyze-web

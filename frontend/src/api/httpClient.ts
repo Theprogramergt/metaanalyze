@@ -84,9 +84,9 @@ const privacyInfo: PrivacyInfo = {
     },
     {
       id: 'opt-in-geocoding',
-      title: 'Opt-in geocoding',
-      description: 'Location lookup is a separate request and requires an explicit user action.',
-      label: 'Explicit request required',
+      title: 'Opt-in Google Maps lookup',
+      description: 'Google Maps receives GPS coordinates only after you explicitly request a place-name lookup.',
+      label: 'Google Maps · opt in',
       tone: 'warning',
     },
     {
@@ -97,7 +97,7 @@ const privacyInfo: PrivacyInfo = {
       tone: 'neutral',
     },
   ],
-  geocodingNotice: 'Reverse geocoding is disabled unless it is explicitly configured by the service operator.',
+  geocodingNotice: 'Google Maps receives image coordinates only when you explicitly request a place-name lookup. Google Maps Platform terms apply.',
 };
 
 function messageFromPayload(payload: unknown, fallback: string): string {
@@ -189,7 +189,7 @@ function toFindings(analysis: ApiAnalysis): Finding[] {
   if (analysis.gps.present && analysis.gps.latitude !== null && analysis.gps.longitude !== null) {
     findings.push({
       label: 'GPS coordinates',
-      value: `${analysis.gps.latitude}, ${analysis.gps.longitude}`,
+      value: `${analysis.gps.latitude.toFixed(5)}, ${analysis.gps.longitude.toFixed(5)}`,
       evidence: 'EXIF · GPSInfo',
       status: 'present',
       coordinates: { latitude: analysis.gps.latitude, longitude: analysis.gps.longitude },

@@ -21,14 +21,14 @@ from app.api.schemas import (
 )
 from app.config import settings
 from app.errors import AppError, ErrorCode
-from app.services.geocoding import ConfiguredReverseGeocoder
+from app.services.geocoding import GoogleMapsReverseGeocoder
 from app.services.image import MetadataImageService
 from app.services.report import PdfReportService
 
 router = APIRouter(prefix="/api")
 image_service = MetadataImageService()
 report_service = PdfReportService()
-reverse_geocoder = ConfiguredReverseGeocoder(settings)
+reverse_geocoder = GoogleMapsReverseGeocoder(settings)
 
 
 @router.get(
@@ -38,7 +38,7 @@ reverse_geocoder = ConfiguredReverseGeocoder(settings)
 )
 async def health() -> HealthResponse:
     exiftool_available = shutil.which("exiftool") is not None
-    geocoding_available = settings.geocoding_enabled and bool(settings.geocoding_endpoint)
+    geocoding_available = settings.geocoding_enabled and settings.has_google_maps_api_key
     return HealthResponse(
         status="healthy",
         services={
@@ -150,7 +150,13 @@ async def geocode(coordinates: GeocodeRequest) -> GeocodeResponse:
         raise AppError(
             403,
             ErrorCode.FORBIDDEN,
-            "Reverse geocoding is disabled. Enable it explicitly before requesting a lookup.",
+            "Google Maps lookup is disabled. Enable it before requesting a lookup.",
+        )
+    if not settings.has_google_maps_api_key:
+        raise AppError(
+            503,
+            ErrorCode.UPSTREAM_ERROR,
+            "Google Maps lookup is not configured. Add the API key in the Render dashboard.",
         )
     display_name = await run_in_threadpool(
         reverse_geocoder.lookup,
@@ -159,7 +165,7 @@ async def geocode(coordinates: GeocodeRequest) -> GeocodeResponse:
     )
     return GeocodeResponse(
         display_name=display_name,
-        provider_notice="Coordinates were sent to the configured provider after this explicit request.",
+        provider_notice="These coordinates were sent to Google Maps after your explicit request.",
     )
 
 

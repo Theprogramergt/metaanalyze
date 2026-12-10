@@ -5,7 +5,7 @@ from io import BytesIO
 
 from fastapi.testclient import TestClient
 from PIL import ExifTags, Image
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 import pytest
 
 from app.config import Settings, settings
@@ -174,6 +174,33 @@ def test_geocode_is_disabled_without_making_upstream_request(monkeypatch) -> Non
     response = client.post("/api/geocode", json={"latitude": 51.5, "longitude": -0.1})
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_geocode_requires_google_maps_api_key(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "geocoding_enabled", True)
+    monkeypatch.setattr(settings, "google_maps_api_key", None)
+    response = client.post("/api/geocode", json={"latitude": 33.85, "longitude": 35.57})
+
+    assert response.status_code == 503
+    assert "API key in the Render dashboard" in response.json()["error"]["message"]
+
+
+def test_geocode_returns_place_name_after_explicit_request(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "geocoding_enabled", True)
+    monkeypatch.setattr(settings, "google_maps_api_key", SecretStr("test-key"))
+    from app.api import routes
+
+    def fake_lookup(latitude: float, longitude: float) -> str:
+        assert latitude == 33.85
+        assert longitude == 35.57
+        return "Dekwaneh, Lebanon"
+
+    monkeypatch.setattr(routes.reverse_geocoder, "lookup", fake_lookup)
+    response = client.post("/api/geocode", json={"latitude": 33.85, "longitude": 35.57})
+
+    assert response.status_code == 200
+    assert response.json()["display_name"] == "Dekwaneh, Lebanon"
+    assert "Google Maps" in response.json()["provider_notice"]
 
 
 def test_invalid_geocode_coordinates_use_validation_envelope() -> None:

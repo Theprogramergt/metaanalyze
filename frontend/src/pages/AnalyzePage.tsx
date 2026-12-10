@@ -426,13 +426,13 @@ export function AnalyzePage() {
                       header={<Text weight="semibold">Optional location lookup</Text>}
                       description={
                         <Text size={200}>
-                          GPS remains masked by default. A lookup requires your explicit choice.
+                          GPS remains masked by default. Google Maps receives it only if you request a place-name lookup.
                         </Text>
                       }
                     />
                     <Switch
                       checked={locationConsent}
-                      label="I understand coordinates may be sent to a geocoding provider."
+                      label="I agree to send these coordinates to Google Maps for a place-name lookup."
                       onChange={(_, data) => {
                         setLocationConsent(data.checked);
                         setLocationResult(null);
@@ -463,9 +463,16 @@ export function AnalyzePage() {
                         {locationBusy ? 'Requesting location…' : 'Request location lookup'}
                       </Button>
                     </div>
-                    {locationResult && <MessageBar intent="info"><MessageBarBody>{locationResult}</MessageBarBody></MessageBar>}
+                    {locationResult && (
+                      <MessageBar intent="info">
+                        <MessageBarBody>
+                          <MessageBarTitle>Place name · Google Maps</MessageBarTitle>
+                          {locationResult}
+                        </MessageBarBody>
+                      </MessageBar>
+                    )}
                     {locationError && <MessageBar intent="error"><MessageBarBody>{locationError}</MessageBarBody></MessageBar>}
-                    <Caption1>Only the selected coordinates are sent to the configured geocoding provider.</Caption1>
+                    <Caption1>Only the selected coordinates are sent to Google Maps; the image itself is not sent.</Caption1>
                   </Card>
                   )}
 

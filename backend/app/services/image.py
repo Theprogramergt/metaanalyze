@@ -117,6 +117,24 @@ def _extract_gps(exif: Any) -> tuple[float | None, float | None]:
     return latitude, longitude
 
 
+def _exif_values_by_name(exif: Any) -> dict[str | int, Any]:
+    values = {
+        ExifTags.TAGS.get(tag, tag): _safe_value(value)
+        for tag, value in exif.items()
+    }
+    try:
+        nested_exif = exif.get_ifd(ExifTags.IFD.Exif)
+    except (AttributeError, KeyError, TypeError, ValueError, OSError):
+        return values
+    values.update(
+        {
+            ExifTags.TAGS.get(tag, tag): _safe_value(value)
+            for tag, value in nested_exif.items()
+        }
+    )
+    return values
+
+
 def _run_exiftool(content: bytes) -> dict[str, Any]:
     executable = shutil.which("exiftool")
     if executable is None:
@@ -209,10 +227,7 @@ class MetadataImageService:
                 with Image.open(BytesIO(content)) as image:
                     width, height = image.size
                     exif = image.getexif()
-                    exif_by_name = {
-                        ExifTags.TAGS.get(tag, tag): _safe_value(value)
-                        for tag, value in exif.items()
-                    }
+                    exif_by_name = _exif_values_by_name(exif)
                     gps_latitude, gps_longitude = _extract_gps(exif)
         except Image.DecompressionBombError:
             raise AppError(400, ErrorCode.BAD_REQUEST, "The image dimensions exceed the safe processing limit.") from None

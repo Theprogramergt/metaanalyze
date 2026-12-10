@@ -4,7 +4,7 @@ import hashlib
 from io import BytesIO
 
 from fastapi.testclient import TestClient
-from PIL import Image
+from PIL import ExifTags, Image
 from pydantic import ValidationError
 import pytest
 
@@ -17,6 +17,21 @@ client = TestClient(app)
 def _png_bytes() -> bytes:
     output = BytesIO()
     Image.new("RGB", (3, 2), color=(12, 34, 56)).save(output, format="PNG")
+    return output.getvalue()
+
+
+def _jpeg_with_nested_capture_time() -> bytes:
+    exif = Image.Exif()
+    exif[ExifTags.IFD.Exif] = {
+        ExifTags.Base.DateTimeOriginal: "2026:12:10 14:32:21",
+        ExifTags.Base.DateTimeDigitized: "2026:12:10 14:32:21",
+    }
+    output = BytesIO()
+    Image.new("RGB", (3, 2), color=(12, 34, 56)).save(
+        output,
+        format="JPEG",
+        exif=exif,
+    )
     return output.getvalue()
 
 
@@ -63,6 +78,19 @@ def test_analyze_extracts_dimensions_and_sha256_without_retaining_upload() -> No
     assert result["hash"] == hashlib.sha256(_png_bytes()).hexdigest()
     assert "GPS coordinates" in result["missing"]
     assert result["gps"]["present"] is False
+
+
+def test_analyze_reads_capture_time_from_nested_exif_ifd() -> None:
+    response = client.post(
+        "/api/analyze",
+        files={"file": ("iphone-photo.jpg", _jpeg_with_nested_capture_time(), "image/jpeg")},
+    )
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["timestamps"]["original"] == "2026:12:10 14:32:21"
+    assert result["timestamps"]["digitized"] == "2026:12:10 14:32:21"
+    assert "Captured time" not in result["missing"]
 
 
 def test_upload_content_type_must_match_image() -> None:

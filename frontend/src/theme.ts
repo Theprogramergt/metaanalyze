@@ -1,6 +1,5 @@
 import {
   createDarkTheme,
-  createLightTheme,
   type BrandVariants,
   type Theme,
 } from '@fluentui/react-components';
@@ -66,23 +65,22 @@ const brandRamp = Object.fromEntries(
   ]),
 ) as BrandVariants;
 
-function withPalette(base: Theme, dark: boolean): Theme {
+function withPalette(base: Theme): Theme {
   return {
     ...base,
-    colorNeutralBackground1: dark ? '#07090E' : '#F4F6FB',
-    colorNeutralBackground2: dark ? '#111621' : '#FFFFFF',
-    colorNeutralBackground3: dark ? '#0A0E16' : '#E9EDF5',
-    colorNeutralForeground1: dark ? '#EDF2FB' : '#111827',
-    colorNeutralForeground2: dark ? '#94A3B8' : '#536176',
-    colorNeutralStroke1: dark ? '#283247' : '#D3DAE7',
-    colorNeutralStroke2: dark ? '#202A3A' : '#E0E5EF',
-    colorBrandForeground1: dark ? '#93C5FD' : '#1D4ED8',
+    colorNeutralBackground1: '#07090E',
+    colorNeutralBackground2: '#111621',
+    colorNeutralBackground3: '#0A0E16',
+    colorNeutralForeground1: '#EDF2FB',
+    colorNeutralForeground2: '#94A3B8',
+    colorNeutralStroke1: '#283247',
+    colorNeutralStroke2: '#202A3A',
+    colorBrandForeground1: '#93C5FD',
     colorBrandBackground: '#2563EB',
     fontFamilyBase: '"IBM Plex Sans", "Segoe UI Variable", system-ui, sans-serif',
   };
 }
 
 export const appThemes = {
-  dark: withPalette(createDarkTheme(brandRamp), true),
-  light: withPalette(createLightTheme(brandRamp), false),
+  dark: withPalette(createDarkTheme(brandRamp)),
 };

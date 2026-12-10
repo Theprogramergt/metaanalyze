@@ -21,14 +21,14 @@ from app.api.schemas import (
 )
 from app.config import settings
 from app.errors import AppError, ErrorCode
-from app.services.geocoding import GoogleMapsReverseGeocoder
+from app.services.geocoding import NominatimReverseGeocoder
 from app.services.image import MetadataImageService
 from app.services.report import PdfReportService
 
 router = APIRouter(prefix="/api")
 image_service = MetadataImageService()
 report_service = PdfReportService()
-reverse_geocoder = GoogleMapsReverseGeocoder(settings)
+reverse_geocoder = NominatimReverseGeocoder(settings)
 
 
 @router.get(
@@ -38,7 +38,7 @@ reverse_geocoder = GoogleMapsReverseGeocoder(settings)
 )
 async def health() -> HealthResponse:
     exiftool_available = shutil.which("exiftool") is not None
-    geocoding_available = settings.geocoding_enabled and settings.has_google_maps_api_key
+    geocoding_available = settings.geocoding_enabled
     return HealthResponse(
         status="healthy",
         services={
@@ -141,6 +141,7 @@ async def report(payload: ReportPayload) -> Response:
     response_model=GeocodeResponse,
     responses={
         403: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
         422: {"model": ErrorResponse},
         502: {"model": ErrorResponse},
     },
@@ -150,13 +151,7 @@ async def geocode(coordinates: GeocodeRequest) -> GeocodeResponse:
         raise AppError(
             403,
             ErrorCode.FORBIDDEN,
-            "Google Maps lookup is disabled. Enable it before requesting a lookup.",
-        )
-    if not settings.has_google_maps_api_key:
-        raise AppError(
-            503,
-            ErrorCode.UPSTREAM_ERROR,
-            "Google Maps lookup is not configured. Add the API key in the Render dashboard.",
+            "OpenStreetMap place-name lookup is disabled. Enable it before requesting a lookup.",
         )
     display_name = await run_in_threadpool(
         reverse_geocoder.lookup,
@@ -165,7 +160,10 @@ async def geocode(coordinates: GeocodeRequest) -> GeocodeResponse:
     )
     return GeocodeResponse(
         display_name=display_name,
-        provider_notice="These coordinates were sent to Google Maps after your explicit request.",
+        provider_notice=(
+            "These coordinates were sent to OpenStreetMap's Nominatim service "
+            "after your explicit request. Place data © OpenStreetMap contributors (ODbL)."
+        ),
     )
 
 

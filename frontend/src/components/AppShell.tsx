@@ -6,26 +6,15 @@ import {
   Tab,
   TabList,
   Toolbar,
-  ToolbarButton,
 } from '@fluentui/react-components';
 import {
   ArrowSwapRegular,
   ClockRegular,
   ImageRegular,
   ShieldLockRegular,
-  WeatherMoonRegular,
-  WeatherSunnyRegular,
 } from '@fluentui/react-icons';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import type { ThemeMode } from '../hooks/useThemeMode';
-
-interface AppShellProps {
-  children: ReactNode;
-  mode: ThemeMode;
-  isDark: boolean;
-  onCycleTheme: () => void;
-}
 
 const routes = [
   { path: '/', label: 'Analyze', icon: <ImageRegular /> },
@@ -34,7 +23,7 @@ const routes = [
   { path: '/privacy', label: 'Privacy', icon: <ShieldLockRegular /> },
 ];
 
-export function AppShell({ children, mode, isDark, onCycleTheme }: AppShellProps) {
+export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const selectedRoute = routes.some((route) => route.path === location.pathname)
@@ -97,13 +86,6 @@ export function AppShell({ children, mode, isDark, onCycleTheme }: AppShellProps
           <div className="header-status">
             <span className="status-indicator" />
             <Caption1>Private workspace</Caption1>
-          </div>
-          <div className="header-actions">
-            <ToolbarButton
-              aria-label={`Theme: ${mode}. Change appearance`}
-              icon={isDark ? <WeatherSunnyRegular /> : <WeatherMoonRegular />}
-              onClick={onCycleTheme}
-            />
           </div>
         </Toolbar>
       </header>

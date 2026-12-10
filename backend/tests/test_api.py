@@ -5,7 +5,7 @@ from io import BytesIO
 
 from fastapi.testclient import TestClient
 from PIL import ExifTags, Image
-from pydantic import SecretStr, ValidationError
+from pydantic import ValidationError
 import pytest
 
 from app.config import Settings, settings
@@ -45,6 +45,15 @@ def test_health_and_openapi_expose_api_contracts() -> None:
     assert set(("/api/health", "/api/analyze", "/api/compare", "/api/report", "/api/geocode")) <= set(
         openapi["paths"]
     )
+
+
+def test_health_reports_geocoding_available_without_an_api_key(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "geocoding_enabled", True)
+
+    response = client.get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json()["services"]["reverse_geocoding"] is True
 
 
 def test_local_frontend_origin_is_allowed() -> None:
@@ -176,18 +185,8 @@ def test_geocode_is_disabled_without_making_upstream_request(monkeypatch) -> Non
     assert response.json()["error"]["code"] == "FORBIDDEN"
 
 
-def test_geocode_requires_google_maps_api_key(monkeypatch) -> None:
-    monkeypatch.setattr(settings, "geocoding_enabled", True)
-    monkeypatch.setattr(settings, "google_maps_api_key", None)
-    response = client.post("/api/geocode", json={"latitude": 33.85, "longitude": 35.57})
-
-    assert response.status_code == 503
-    assert "API key in the Render dashboard" in response.json()["error"]["message"]
-
-
 def test_geocode_returns_place_name_after_explicit_request(monkeypatch) -> None:
     monkeypatch.setattr(settings, "geocoding_enabled", True)
-    monkeypatch.setattr(settings, "google_maps_api_key", SecretStr("test-key"))
     from app.api import routes
 
     def fake_lookup(latitude: float, longitude: float) -> str:
@@ -200,7 +199,8 @@ def test_geocode_returns_place_name_after_explicit_request(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert response.json()["display_name"] == "Dekwaneh, Lebanon"
-    assert "Google Maps" in response.json()["provider_notice"]
+    assert "OpenStreetMap" in response.json()["provider_notice"]
+    assert "© OpenStreetMap contributors" in response.json()["provider_notice"]
 
 
 def test_invalid_geocode_coordinates_use_validation_envelope() -> None:

@@ -418,17 +418,17 @@ export function AnalyzePage() {
                     <Card className="location-lookup-card">
                       <CardHeader
                         image={<span className="card-icon card-icon--accent"><LocationRegular /></span>}
-                        header={<Text weight="semibold">Find place name · Google Maps</Text>}
+                        header={<Text weight="semibold">Find place name · OpenStreetMap</Text>}
                         description={
                           <Text size={200}>
-                            Convert the photo’s GPS numbers into a nearby place name. Google Maps
+                            Convert the photo’s GPS numbers into a nearby place name. OpenStreetMap
                             receives the coordinates only after you opt in and request the lookup.
                           </Text>
                         }
                       />
                       <Switch
                         checked={locationConsent}
-                        label="I agree to send these coordinates to Google Maps for a place-name lookup."
+                        label="I agree to send these coordinates to OpenStreetMap for a place-name lookup."
                         onChange={(_, data) => {
                           setLocationConsent(data.checked);
                           setLocationResult(null);
@@ -462,7 +462,7 @@ export function AnalyzePage() {
                       {locationResult && (
                         <MessageBar intent="info">
                           <MessageBarBody>
-                            <MessageBarTitle>Place name · Google Maps</MessageBarTitle>
+                            <MessageBarTitle>Place name · OpenStreetMap</MessageBarTitle>
                             {locationResult}
                           </MessageBarBody>
                         </MessageBar>
@@ -473,7 +473,8 @@ export function AnalyzePage() {
                         </MessageBar>
                       )}
                       <Caption1>
-                        Only the selected coordinates are sent to Google Maps; the image itself is not sent.
+                        Only the selected coordinates are sent to OpenStreetMap’s Nominatim service; the image itself is not sent.
+                        Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> (ODbL).
                       </Caption1>
                     </Card>
                   )}

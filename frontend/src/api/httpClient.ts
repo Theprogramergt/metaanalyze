@@ -84,9 +84,9 @@ const privacyInfo: PrivacyInfo = {
     },
     {
       id: 'opt-in-geocoding',
-      title: 'Opt-in Google Maps lookup',
-      description: 'Google Maps receives GPS coordinates only after you explicitly request a place-name lookup.',
-      label: 'Google Maps · opt in',
+      title: 'Opt-in OpenStreetMap lookup',
+      description: 'OpenStreetMap receives GPS coordinates only after you explicitly request a place-name lookup.',
+      label: 'OpenStreetMap · opt in',
       tone: 'warning',
     },
     {
@@ -97,7 +97,7 @@ const privacyInfo: PrivacyInfo = {
       tone: 'neutral',
     },
   ],
-  geocodingNotice: 'Google Maps receives image coordinates only when you explicitly request a place-name lookup. Google Maps Platform terms apply.',
+  geocodingNotice: 'OpenStreetMap receives image coordinates only when you explicitly request a place-name lookup. OpenStreetMap contributor attribution applies.',
 };
 
 function messageFromPayload(payload: unknown, fallback: string): string {

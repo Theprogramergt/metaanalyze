@@ -2,7 +2,7 @@
 
 The API processes uploaded image bytes in memory and does not retain files, reports, or extracted results. JPEG, PNG, and TIFF uploads are capped at 25 MiB per file by default; `METADATA_MAX_UPLOAD_BYTES` can lower that limit. Tracing, metrics, and telemetry are disabled. Structured logs contain only safe operational errors, never image contents or metadata. Optional ExifTool enrichment is used only when `exiftool` is installed.
 
-Place-name lookup uses Google Maps Geocoding API. Configure `METADATA_GEOCODING_ENABLED=true` and `METADATA_GOOGLE_MAPS_API_KEY` to enable `/api/geocode`. Restrict the key to the Geocoding API and keep it in the server environment, never in frontend code. The route has a bounded timeout and runs only after a user explicitly requests a lookup; image analysis never makes a geocoding request.
+Place-name lookup uses OpenStreetMap's public Nominatim service. Configure `METADATA_GEOCODING_ENABLED=true` to enable `/api/geocode`; no API key or billing account is required. `METADATA_NOMINATIM_URL` can switch to another compatible service without a software update. The server identifies itself, caches successful lookups, and spaces upstream requests at least one second apart. Keep a single API instance because the cache and request limiter are process-local. Lookups happen only after a user explicitly requests them; image analysis never makes a geocoding request. Follow the [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/), including its moderate-use limit and attribution requirements.
 
 Install and run from the `backend` directory:
 

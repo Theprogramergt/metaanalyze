@@ -204,6 +204,15 @@ function toFindings(analysis: ApiAnalysis): Finding[] {
   };
   for (const label of analysis.missing) {
     if (findings.some((finding) => finding.label === label)) continue;
+    if (label === 'Captured time' && analysis.timestamps.modified) {
+      findings.push({
+        label,
+        value: `DateTimeOriginal is missing. DateTime shows ${formatValue(analysis.timestamps.modified)}; this may be the capture time, but is not confirmed.`,
+        evidence: 'EXIF · DateTime fallback',
+        status: 'unavailable',
+      });
+      continue;
+    }
     findings.push({
       label,
       value: 'Not present in available metadata',

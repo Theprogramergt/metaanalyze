@@ -326,6 +326,29 @@ export function AnalyzePage() {
                       </div>
                     </Card>
                   )}
+                  {activeResult && sourceFindings.some(
+                    (finding) => finding.label === 'Captured time' && finding.status === 'unavailable',
+                  ) && (
+                    <MessageBar intent="info">
+                      <MessageBarBody>
+                        The image has no dedicated capture-time tag. Its DateTime value is shown as
+                        Modified time; it may be the capture time, but the file cannot confirm that.
+                      </MessageBarBody>
+                    </MessageBar>
+                  )}
+                  {activeResult && !gpsCoordinates && (
+                    <MessageBar intent="warning">
+                      <MessageBarBody>
+                        <MessageBarTitle>Location is not embedded in this image</MessageBarTitle>
+                        This file has no GPS coordinates, so its past location cannot be recovered
+                        from the image. On iPhone, check Photos by opening the picture and swiping
+                        up (or tapping Info). If no map appears, there is no location data to upload.
+                        For future photos, enable Settings &gt; Privacy &amp; Security &gt; Location
+                        Services &gt; Camera, choose While Using the App, and turn on Precise
+                        Location. When sharing, make sure Location is included in Options.
+                      </MessageBarBody>
+                    </MessageBar>
+                  )}
 
                   <section className="content-section">
                     <div className="section-heading">

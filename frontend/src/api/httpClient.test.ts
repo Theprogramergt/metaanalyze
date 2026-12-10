@@ -54,4 +54,42 @@ describe('httpClient image analysis', () => {
     expect(result.findings.some((finding) => finding.value.includes('Nikon'))).toBe(false);
     expect(result.findings.some((finding) => finding.value.includes('2024-05-18'))).toBe(false);
   });
+
+  it('explains that DateTime is only a fallback when DateTimeOriginal is absent', async () => {
+    const file = new File(['image bytes'], 'IMG_6414.jpeg', { type: 'image/jpeg' });
+    const fetchMock = vi.fn(async () => Response.json({
+      file: {
+        name: file.name,
+        size_bytes: file.size,
+        media_type: 'image/jpeg',
+        format: 'JPEG',
+        width: 4032,
+        height: 3024,
+      },
+      hash: 'b'.repeat(64),
+      metadata: {},
+      timestamps: {
+        original: null,
+        digitized: null,
+        modified: '2026:12:10 14:19:22',
+        inconsistencies: [],
+      },
+      gps: { present: false, latitude: null, longitude: null },
+      missing: ['Captured time', 'GPS coordinates'],
+      flags: [],
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await createHttpClient().analyzeImage(file);
+    const capturedTime = result.findings.find((finding) => finding.label === 'Captured time');
+    const modifiedTime = result.findings.find((finding) => finding.label === 'Modified time');
+
+    expect(capturedTime).toMatchObject({
+      value: expect.stringContaining('2026:12:10 14:19:22'),
+      evidence: 'EXIF · DateTime fallback',
+      status: 'unavailable',
+    });
+    expect(capturedTime?.value).toContain('not confirmed');
+    expect(modifiedTime?.value).toBe('2026:12:10 14:19:22');
+  });
 });

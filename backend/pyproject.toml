@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metadata-extractor-api"
+version = "1.0.0"
+description = "Privacy-conscious, stateless image metadata API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.166,<1",
+    "pydantic-settings>=2.6,<3",
+    "Pillow>=10.4,<13",
+    "python-multipart>=0.0.9",
+    "uvicorn[standard]>=0.30,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.27,<1",
+    "pytest>=8,<9",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

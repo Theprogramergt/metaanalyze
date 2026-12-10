@@ -49,10 +49,50 @@ export function AppShell({ children, mode, isDark, onCycleTheme }: AppShellProps
             type="button"
             className="brand-lockup"
             onClick={() => navigate('/')}
-            aria-label="HELLO WORLD home"
+            aria-label="MetaAnalyze home"
           >
-            <span className="brand-mark">HW</span>
-            <Subtitle1 className="brand-name">HELLO WORLD</Subtitle1>
+            <span className="brand-mark">
+              <svg
+                className="brand-scan-logo"
+                viewBox="0 0 42 42"
+                role="img"
+                aria-label="Animated MetaAnalyze scan logo"
+              >
+                <defs>
+                  <linearGradient id="scan-logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#3B82F6" />
+                    <stop offset="100%" stopColor="#FF3B5C" />
+                  </linearGradient>
+                  <clipPath id="scan-logo-clip">
+                    <rect x="7" y="7" width="28" height="28" rx="8" />
+                  </clipPath>
+                </defs>
+                <rect
+                  className="brand-scan-frame"
+                  x="2"
+                  y="2"
+                  width="38"
+                  height="38"
+                  rx="13"
+                  stroke="url(#scan-logo-gradient)"
+                />
+                <path
+                  className="brand-scan-corners"
+                  d="M13 9h-2a2 2 0 0 0-2 2v2m20-4h2a2 2 0 0 1 2 2v2M9 29v2a2 2 0 0 0 2 2h2m20-4v2a2 2 0 0 1-2 2h-2"
+                />
+                <g clipPath="url(#scan-logo-clip)">
+                  <circle className="brand-scan-lens" cx="21" cy="21" r="7" />
+                  <circle cx="21" cy="21" r="2" fill="url(#scan-logo-gradient)" />
+                  <path
+                    className="brand-scan-line"
+                    d="M8 21h26"
+                    stroke="url(#scan-logo-gradient)"
+                    strokeWidth="1.7"
+                  />
+                </g>
+              </svg>
+            </span>
+            <Subtitle1 className="brand-name">MetaAnalyze</Subtitle1>
           </button>
           <div className="header-status">
             <span className="status-indicator" />
@@ -93,7 +133,7 @@ export function AppShell({ children, mode, isDark, onCycleTheme }: AppShellProps
       <footer className="app-footer">
         <Divider />
         <div className="footer-line">
-          <Caption1>HELLO WORLD · Image metadata investigation</Caption1>
+          <Caption1>MetaAnalyze · Image metadata investigation</Caption1>
           <Caption1>Metadata as recorded, not independently verified.</Caption1>
           <Button appearance="subtle" size="small" onClick={() => navigate('/privacy')}>
             Privacy-first analysis

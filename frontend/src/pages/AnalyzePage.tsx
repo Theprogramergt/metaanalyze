@@ -125,7 +125,7 @@ export function AnalyzePage() {
   async function exportReport(findings: Finding[], fileName: string): Promise<void> {
     try {
       const report = await api.downloadReport({
-        title: 'HELLO WORLD · Metadata investigation',
+        title: 'MetaAnalyze · Metadata investigation',
         fileName,
         findings,
         privacyNotice: 'Temporary processing only. Findings are observations, not a verdict.',

@@ -110,7 +110,7 @@ export function ComparePage() {
 
     try {
       const report = await api.downloadReport({
-        title: 'HELLO WORLD · Image comparison',
+        title: 'MetaAnalyze · Image comparison',
         fileName: `${record.imageA.fileName} vs ${record.imageB.fileName}`,
         findings,
         privacyNotice: 'Differences are observations, not proof of editing or intent.',

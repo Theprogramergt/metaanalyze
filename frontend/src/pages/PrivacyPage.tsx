@@ -51,9 +51,9 @@ export function PrivacyPage() {
   return (
     <div className="page-stack">
       <PageHero
-        eyebrow="HELLO WORLD · Privacy · /privacy"
+        eyebrow="MetaAnalyze · Privacy · /privacy"
         title="Your evidence stays yours."
-        description="A clear account of what happens to your images and metadata while you investigate. HELLO WORLD is designed to inspect files—not keep them."
+        description="A clear account of what happens to your images and metadata while you investigate. MetaAnalyze is designed to inspect files—not keep them."
         actions={
           <div className="hero-actions">
             <Button appearance="primary" icon={<ShieldCheckmarkRegular />} onClick={() => navigate('/')}>

@@ -156,7 +156,7 @@ export function ComparePage() {
               id="compare-upload-a"
               className="file-input"
               type="file"
-              accept=".jpg,.jpeg,.png,.tif,.tiff,image/jpeg,image/png,image/tiff"
+              accept="image/*"
               onChange={(event) => selectImage(event.currentTarget.files?.[0], 'a')}
             />
             <Caption1>{imageA?.name ?? 'Choose the first image'}</Caption1>
@@ -166,7 +166,7 @@ export function ComparePage() {
               id="compare-upload-b"
               className="file-input"
               type="file"
-              accept=".jpg,.jpeg,.png,.tif,.tiff,image/jpeg,image/png,image/tiff"
+              accept="image/*"
               onChange={(event) => selectImage(event.currentTarget.files?.[0], 'b')}
             />
             <Caption1>{imageB?.name ?? 'Choose the second image'}</Caption1>

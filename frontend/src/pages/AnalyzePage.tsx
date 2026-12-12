@@ -184,7 +184,7 @@ export function AnalyzePage() {
                 ref={fileInput}
                 className="file-input"
                 type="file"
-                accept=".jpg,.jpeg,.png,.tif,.tiff,image/jpeg,image/png,image/tiff"
+                accept="image/*"
                 onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
               />
             </Field>
@@ -199,6 +199,11 @@ export function AnalyzePage() {
                 <Badge appearance="tint">JPEG</Badge>
                 <Badge appearance="tint">PNG</Badge>
                 <Badge appearance="tint">TIFF</Badge>
+                <Badge appearance="tint">HEIC / HEIF</Badge>
+                <Badge appearance="tint">WebP</Badge>
+                <Badge appearance="tint">AVIF</Badge>
+                <Badge appearance="tint">GIF / BMP</Badge>
+                <Badge appearance="tint">JPEG 2000</Badge>
               </div>
             </div>
             <Field
@@ -254,7 +259,7 @@ export function AnalyzePage() {
             retry={retry}
             isEmpty={isDashboardEmpty}
             emptyTitle="No investigations in this session"
-            emptyDescription="Add a JPEG, PNG, or TIFF image to inspect its available metadata."
+            emptyDescription="Add a photo to inspect its available metadata. JPEG, PNG, TIFF, WebP, GIF, BMP, AVIF, HEIC/HEIF, and JPEG 2000 are supported."
             emptyActionLabel="Choose an image"
             onEmptyAction={() => fileInput.current?.click()}
           >
@@ -342,6 +347,8 @@ export function AnalyzePage() {
                       <MessageBarBody>
                         The image has no dedicated capture-time tag. Its DateTime value is shown as
                         Modified time; it may be the capture time, but the file cannot confirm that.
+                        WhatsApp may remove original EXIF metadata when a photo is sent as an image.
+                        To preserve the original file and metadata, ask the sender to send it as a document.
                       </MessageBarBody>
                     </MessageBar>
                   )}

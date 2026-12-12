@@ -13,6 +13,7 @@ from io import BytesIO
 from typing import Any
 
 from PIL import ExifTags, Image, UnidentifiedImageError
+from pillow_heif import register_heif_opener
 
 from app.api.schemas import (
     AnalysisResponse,
@@ -25,13 +26,35 @@ from app.api.schemas import (
 from app.errors import AppError, ErrorCode
 
 logger = logging.getLogger("metadata_api")
+register_heif_opener()
 
 _FORMAT_MIME = {
+    "AVIF": "image/avif",
+    "BMP": "image/bmp",
+    "GIF": "image/gif",
     "JPEG": "image/jpeg",
+    "JPEG2000": "image/jp2",
+    "HEIF": "image/heif",
     "PNG": "image/png",
     "TIFF": "image/tiff",
+    "WEBP": "image/webp",
 }
-_MIME_FORMAT = {mime: image_format for image_format, mime in _FORMAT_MIME.items()}
+_MIME_FORMAT = {
+    "image/avif": "AVIF",
+    "image/bmp": "BMP",
+    "image/gif": "GIF",
+    "image/heic": "HEIF",
+    "image/heic-sequence": "HEIF",
+    "image/heif": "HEIF",
+    "image/heif-sequence": "HEIF",
+    "image/jpeg": "JPEG",
+    "image/jp2": "JPEG2000",
+    "image/jpx": "JPEG2000",
+    "image/png": "PNG",
+    "image/tiff": "TIFF",
+    "image/tif": "TIFF",
+    "image/webp": "WEBP",
+}
 _EXIF_FIELDS = {
     "Make": "camera_make",
     "Model": "camera_model",
@@ -238,10 +261,15 @@ class MetadataImageService:
             raise AppError(
                 415,
                 ErrorCode.UNSUPPORTED_MEDIA_TYPE,
-                "Only JPEG, PNG, and TIFF images are supported.",
+                "This image format is not supported. Use JPEG, PNG, TIFF, WebP, GIF, BMP, AVIF, HEIC/HEIF, or JPEG 2000.",
             )
         declared_type = media_type.split(";", 1)[0].strip().lower()
-        if declared_type not in {"application/octet-stream", *_MIME_FORMAT}:
+        if (
+            declared_type
+            and declared_type != "application/octet-stream"
+            and declared_type not in _MIME_FORMAT
+            and not declared_type.startswith("image/")
+        ):
             raise AppError(
                 415,
                 ErrorCode.UNSUPPORTED_MEDIA_TYPE,

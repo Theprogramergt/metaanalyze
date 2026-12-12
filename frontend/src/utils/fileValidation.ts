@@ -1,12 +1,15 @@
 const maximumFileSize = 25 * 1024 * 1024;
-const allowedExtensions = new Set(['jpg', 'jpeg', 'png', 'tif', 'tiff']);
-const allowedMimeTypes = new Set(['image/jpeg', 'image/png', 'image/tiff', 'image/tif']);
+const knownImageExtensions = new Set([
+  'avif', 'bmp', 'dng', 'gif', 'heic', 'heif', 'j2k', 'jp2', 'jpeg', 'jpg',
+  'png', 'tif', 'tiff', 'webp',
+]);
 
 export function validateImageFile(file: File): string | null {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
-  const validMimeType = allowedMimeTypes.has(file.type);
-  if ((file.type.length > 0 && !validMimeType) || (!allowedExtensions.has(extension) && !validMimeType)) {
-    return 'Choose a JPEG, PNG, or TIFF image.';
+  const isImageMimeType = file.type.startsWith('image/');
+  const hasKnownImageExtension = knownImageExtensions.has(extension);
+  if (file.type && !isImageMimeType && file.type !== 'application/octet-stream' && !hasKnownImageExtension) {
+    return 'Choose an image file.';
   }
   if (file.size > maximumFileSize) {
     return 'The selected image exceeds the 25 MB size limit.';

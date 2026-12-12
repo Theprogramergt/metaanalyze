@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from io import BytesIO
+from typing import Any
 
 from fastapi.testclient import TestClient
 from PIL import ExifTags, Image
@@ -17,6 +18,21 @@ client = TestClient(app)
 def _png_bytes() -> bytes:
     output = BytesIO()
     Image.new("RGB", (3, 2), color=(12, 34, 56)).save(output, format="PNG")
+    return output.getvalue()
+
+
+def _image_bytes(image_format: str, *, exif: Image.Exif | None = None) -> bytes:
+    output = BytesIO()
+    options: dict[str, Any] = {}
+    if exif and image_format in {"AVIF", "HEIF"}:
+        options["exif"] = exif.tobytes()
+    if exif and image_format in {"JPEG", "PNG", "WEBP"}:
+        options["exif"] = exif
+    Image.new("RGB", (3, 2), color=(12, 34, 56)).save(
+        output,
+        format=image_format,
+        **options,
+    )
     return output.getvalue()
 
 
@@ -92,7 +108,13 @@ def test_analyze_extracts_dimensions_and_sha256_without_retaining_upload() -> No
 def test_analyze_reads_capture_time_from_nested_exif_ifd() -> None:
     response = client.post(
         "/api/analyze",
-        files={"file": ("iphone-photo.jpg", _jpeg_with_nested_capture_time(), "image/jpeg")},
+        files={
+            "file": (
+                "WhatsApp Image 2026-12-10 at 2.00.36 PM.jpeg",
+                _jpeg_with_nested_capture_time(),
+                "image/jpeg",
+            )
+        },
     )
 
     assert response.status_code == 200
@@ -100,6 +122,51 @@ def test_analyze_reads_capture_time_from_nested_exif_ifd() -> None:
     assert result["timestamps"]["original"] == "2026:12:10 14:32:21"
     assert result["timestamps"]["digitized"] == "2026:12:10 14:32:21"
     assert "Captured time" not in result["missing"]
+
+
+@pytest.mark.parametrize(
+    ("image_format", "filename", "media_type"),
+    [
+        ("AVIF", "photo.avif", "image/avif"),
+        ("BMP", "photo.bmp", "image/bmp"),
+        ("GIF", "photo.gif", "image/gif"),
+        ("HEIF", "photo.heic", "image/heic"),
+        ("JPEG", "photo.jpg", "image/jpeg"),
+        ("JPEG2000", "photo.jp2", "image/jp2"),
+        ("PNG", "photo.png", "image/png"),
+        ("TIFF", "photo.tiff", "image/tiff"),
+        ("WEBP", "photo.webp", "image/webp"),
+    ],
+)
+def test_analyze_supports_common_image_formats(
+    image_format: str,
+    filename: str,
+    media_type: str,
+) -> None:
+    response = client.post(
+        "/api/analyze",
+        files={"file": (filename, _image_bytes(image_format), media_type)},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["file"]["format"] == image_format
+    assert response.json()["file"]["width"] == 3
+    assert response.json()["file"]["height"] == 2
+
+
+def test_analyze_reads_original_capture_time_from_heic_exif() -> None:
+    exif = Image.Exif()
+    exif[ExifTags.IFD.Exif] = {
+        ExifTags.Base.DateTimeOriginal: "2026:12:12 10:20:00",
+    }
+
+    response = client.post(
+        "/api/analyze",
+        files={"file": ("WhatsApp Image.heic", _image_bytes("HEIF", exif=exif), "image/heic")},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["timestamps"]["original"] == "2026:12:12 10:20:00"
 
 
 def test_upload_content_type_must_match_image() -> None:

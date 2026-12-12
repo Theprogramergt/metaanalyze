@@ -62,7 +62,7 @@ async def health() -> HealthResponse:
     },
 )
 async def analyze(
-    file: Annotated[UploadFile, File(description="JPEG, PNG, or TIFF image")],
+    file: Annotated[UploadFile, File(description="Supported raster image: JPEG, PNG, TIFF, WebP, GIF, BMP, AVIF, HEIC/HEIF, or JPEG 2000")],
 ) -> AnalysisResponse:
     content = await _read_upload(file)
     return await run_in_threadpool(
@@ -85,8 +85,8 @@ async def analyze(
     },
 )
 async def compare(
-    file_a: Annotated[UploadFile, File(description="First JPEG, PNG, or TIFF image")],
-    file_b: Annotated[UploadFile, File(description="Second JPEG, PNG, or TIFF image")],
+    file_a: Annotated[UploadFile, File(description="First supported raster image")],
+    file_b: Annotated[UploadFile, File(description="Second supported raster image")],
 ) -> ComparisonResponse:
     content_a, content_b = await _read_upload(file_a), await _read_upload(file_b)
     analysis_a = await run_in_threadpool(
